@@ -7,15 +7,33 @@ export interface AccentPreset {
 }
 
 export const ACCENT_PRESETS: AccentPreset[] = [
-    { name: "Emerald", hex: "#059669", description: "Fresh & Balanced" },
-    { name: "Indigo", hex: "#4f46e5", description: "Modern & Tech" },
-    { name: "Crimson", hex: "#e11d48", description: "Bold & Vibrant" },
-    { name: "Amber", hex: "#d97706", description: "Warm & Artisanal" },
-    { name: "Violet", hex: "#7c3aed", description: "Creative & Luxury" },
-    { name: "Sky Blue", hex: "#0284c7", description: "Clean & Trustworthy" },
-    { name: "Teal", hex: "#0d9488", description: "Deep Ocean" },
-    { name: "Coral", hex: "#ea580c", description: "Energetic & Playful" },
-    { name: "Obsidian", hex: "#171717", description: "Sleek Monochrome" },
+  // Existing colors
+  { name: "Emerald", hex: "#059669", description: "Fresh & Balanced" },
+  { name: "Indigo", hex: "#4F46E5", description: "Modern & Tech" },
+  { name: "Crimson", hex: "#E11D48", description: "Bold & Vibrant" },
+  { name: "Amber", hex: "#D97706", description: "Warm & Artisanal" },
+  { name: "Violet", hex: "#7C3AED", description: "Creative & Luxury" },
+  { name: "Sky Blue", hex: "#0284C7", description: "Clean & Trustworthy" },
+  { name: "Teal", hex: "#0D9488", description: "Deep Ocean" },
+  { name: "Coral", hex: "#EA580C", description: "Energetic & Playful" },
+  { name: "Obsidian", hex: "#171717", description: "Sleek Monochrome" },
+
+  // Additional colors
+  { name: "Rose", hex: "#F43F5E", description: "Elegant & Romantic" },
+  { name: "Ocean", hex: "#0369A1", description: "Calm & Professional" },
+  { name: "Mint", hex: "#10B981", description: "Fresh & Minimal" },
+  { name: "Lavender", hex: "#A78BFA", description: "Soft & Creative" },
+  { name: "Sunset", hex: "#F97316", description: "Warm & Expressive" },
+  { name: "Gold", hex: "#CA8A04", description: "Premium & Exclusive" },
+  { name: "Forest", hex: "#166534", description: "Natural & Organic" },
+  { name: "Navy", hex: "#1E3A8A", description: "Corporate & Classic" },
+  { name: "Berry", hex: "#BE185D", description: "Rich & Stylish" },
+  { name: "Cyan", hex: "#0891B2", description: "Fresh & Futuristic" },
+  { name: "Slate", hex: "#475569", description: "Minimal & Neutral" },
+  { name: "Chocolate", hex: "#78350F", description: "Earthy & Elegant" },
+  { name: "Plum", hex: "#9333EA", description: "Bold & Sophisticated" },
+  { name: "Lime", hex: "#65A30D", description: "Bright & Lively" },
+  { name: "Steel Blue", hex: "#64748B", description: "Modern & Balanced" },
 ];
 
 export const DEFAULT_ACCENT_COLOR = "#059669";
