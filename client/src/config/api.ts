@@ -4,7 +4,7 @@ import { authClient } from "../auth";
 export const NEON_FUNCTIONS_URL = import.meta.env.VITE_NEON_FUNCTIONS_URL || import.meta.env.VITE_PUBLIC_API_URL;
 
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL || "http://localhost:3000",
+    baseURL: import.meta.env.VITE_BASE_URL,
     headers: {
         "Content-Type": "application/json",
     },

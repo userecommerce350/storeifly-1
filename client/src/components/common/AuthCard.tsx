@@ -27,6 +27,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
     const [form, setForm] = useState({ name: "", email: "", password: "" });
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [resendingVerification, setResendingVerification] = useState(false);
+    const [verificationRequired, setVerificationRequired] = useState(false);
 
     const { login } = useAuth();
     const navigate = useNavigate();
@@ -34,9 +36,33 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
     const isRegister = allowRegister && mode === "register";
     const effectiveRole = role || (storeSlug || storeId ? "customer" : "merchant");
 
+    const resendVerificationEmail = async () => {
+        const email = form.email.trim().toLowerCase();
+        if (!email) return;
+
+        setResendingVerification(true);
+        try {
+            const result = await authClient.sendVerificationEmail({
+                email,
+                callbackURL: window.location.origin,
+            });
+            if (result.error) {
+                toast.error(result.error.message || "Could not send the verification email.");
+                return;
+            }
+            toast.success("Verification email sent. Check your inbox.");
+        } catch (error) {
+            console.error("Could not resend verification email:", error);
+            toast.error(error instanceof Error ? error.message : "Could not send the verification email.");
+        } finally {
+            setResendingVerification(false);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setVerificationRequired(false);
 
         try {
             const trimmedEmail = form.email.trim().toLowerCase();
@@ -56,7 +82,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
 
             if (result.error) {
                 const errMessage = result.error.message || "Authentication failed";
-                if (isRegister && (errMessage.toLowerCase().includes("already") || errMessage.toLowerCase().includes("exist"))) {
+                if (!isRegister && errMessage.toLowerCase().includes("email verification required")) {
+                    setVerificationRequired(true);
+                    toast.error("Verify your email address before signing in.");
+                } else if (isRegister && (errMessage.toLowerCase().includes("already") || errMessage.toLowerCase().includes("exist"))) {
                     toast.error("An account with this email already exists. Switching to Sign In.");
                     setMode("login");
                 } else {
@@ -71,6 +100,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
             const activeToken = sessionRes.data?.session?.token || (result.data as any)?.token || (result.data as any)?.session?.token || "";
 
             const sessionUser = sessionRes.data?.user || result.data?.user;
+
+            if (isRegister && !activeToken) {
+                setVerificationRequired(true);
+                toast.success("Account created. Verify your email to finish signing in.");
+                return;
+            }
 
             if (activeToken) {
                 localStorage.setItem("storeifly_token", activeToken);
@@ -148,7 +183,13 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
             }
         } catch (error) {
             console.error("Authentication error:", error);
-            toast.error(error instanceof Error ? error.message : "Authentication failed. Please check credentials.")
+            const errorMessage = error instanceof Error ? error.message : "";
+            if (!isRegister && errorMessage.toLowerCase().includes("email verification required")) {
+                setVerificationRequired(true);
+                toast.error("Verify your email address before signing in.");
+            } else {
+                toast.error(errorMessage || "Authentication failed. Please check credentials.");
+            }
         } finally {
             setLoading(false)
         }
@@ -200,7 +241,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
                             required
                             placeholder={effectiveRole === "admin" ? "admin@example.com" : "you@example.com"}
                             value={form.email}
-                            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                            onChange={(e) => {
+                                setVerificationRequired(false);
+                                setForm((p) => ({ ...p, email: e.target.value }));
+                            }}
                             className={inputClasses}
                         />
                     </div>
@@ -237,18 +281,34 @@ export const AuthCard: React.FC<AuthCardProps> = ({ role, initialMode = "login",
                     <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 
+                {verificationRequired && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center">
+                        <p className="text-xs text-amber-900">
+                            Verify your email address before signing in. Check your inbox, or request a new verification email.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={resendVerificationEmail}
+                            disabled={resendingVerification || !form.email.trim()}
+                            className="mt-2 text-xs font-semibold text-amber-900 underline disabled:opacity-50"
+                        >
+                            {resendingVerification ? "Sending..." : "Resend verification email"}
+                        </button>
+                    </div>
+                )}
+
                 <div className="mt-2">
                     {!allowRegister ? null : isRegister ? (
                         <p className="text-xs text-neutral-500 text-center">
                             Already have an account?{" "}
-                            <span onClick={() => setMode("login")} className="font-semibold cursor-pointer store-accent-text">
+                            <span onClick={() => { setVerificationRequired(false); setMode("login"); }} className="font-semibold cursor-pointer store-accent-text">
                                 Sign In
                             </span>
                         </p>
                     ) : (
                         <p className="text-xs text-neutral-500 text-center">
                             Don't have an account?{" "}
-                            <span onClick={() => setMode("register")} className="font-semibold cursor-pointer store-accent-text">
+                            <span onClick={() => { setVerificationRequired(false); setMode("register"); }} className="font-semibold cursor-pointer store-accent-text">
                                 Create Account
                             </span>
                         </p>
